@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "name": "Next.js Uygulama Rehberi (AI İçin)",
+    "version": "1.0.0",
+    "scope": "Next.js 14+ App Router projeleri",
+    "owner": "team-web",
+    "lastUpdated": "2025-08-07"
+  },
+  "principles": [
+    "Özellik (feature) bazlı yapı",
+    "Sunucu-İstemci ayrımı (RSC) kurallarına uyum",
+    "Tip güvenliği, şema doğrulama, açık sınırlar",
+    "Performans: SSR/ISR/RSC ve cache stratejileri",
+    "Basitlik ve yeniden kullanılabilirlik",
+    "Test, gözlemlenebilirlik ve güvenlik varsayılanları"
+  ],
+  "directory_structure": {
+    "root": [
+      "src/app/(public)/**",
+      "src/app/(auth)/**",
+      "src/app/(dashboard)/**",
+      "src/features/**",
+      "src/components/ui/**",
+      "src/lib/**",
+      "src/config/**",
+      "src/styles/**",
+      "src/types/**",
+      "src/tests/**"
+    ],
+    "feature_example": {
+      "path": "src/features/<feature-name>/",
+      "children": [
+        "components/",
+        "logic/",
+        "services/",
+        "schemas/",
+        "hooks/",
+        "constants/",
+        "tests/"
+      ]
+    }
+  },
+  "routing": {
+    "app_router": true,
+    "rules": [
+      "Route dosyaları minimal olmalı; UI ve mantık feature içinden import edilir",
+      "Grup kullan: app/(public), app/(auth), app/(dashboard)",
+      "Metadata ve revalidate/segment config route seviyesinde tanımlanır",
+      "Server actions yalnızca gerekli yerlerde; yoğun iş mantığı feature/logic içinde"
+    ]
+  },
+  "components": {
+    "server_components": [
+      "Varsayılan tercih; veri erişimi burada yapılır",
+      "İstemciye sızmaması gereken sırlar ve erişimler yalnız burada",
+      "cache() ve revalidate ile birlikte kullan"
+    ],
+    "client_components": [
+      "use client ile işaretle",
+      "Yalnızca etkileşim, durum (state), event ve tarayıcı API'leri için",
+      "Ağır bileşenleri dynamic import ile parçala"
+    ],
+    "ui_guidelines": [
+      "Tailwind + shadcn/ui tercih edilir",
+      "Genel UI: src/components/ui; feature-spesifik UI: feature/components",
+      "Erişilebilirlik (a11y) öntanımlı gereklilik"
+    ]
+  },
+  "data_layer": {
+    "fetching": [
+      "Veriyi mümkünse server component veya route handler içinde çek",
+      "RSC cache() ile aynı istekleri birleştir",
+      "ISR: revalidate ile sayfa/route bazında önbellekle"
+    ],
+    "api": [
+      "Route handlers: src/app/api/<scope>/route.ts",
+      "Tüm giriş/çıkış Zod ile doğrulanmalı",
+      "İstemci tarafında tek apiClient (fetch/axios) katmanı kullan"
+    ],
+    "db": [
+      "Prisma + Postgres önerilir",
+      "Zaman serisi için TimescaleDB opsiyoneldir",
+      "Sorgu fonksiyonlarını feature/services altında konumlandır"
+    ],
+    "cache": [
+      "Statik: ISR (revalidate)",
+      "Dinamik: Redis gibi dış önbellek",
+      "Etiketli (tag-based) revalidate kullanımını tercih et"
+    ]
+  },
+  "validation_and_types": {
+    "zod": [
+      "İstek/cevap gövdeleri için Zod şemaları: feature/schemas",
+      "Route handler girişinde parse; UI'da form doğrulama için reuse"
+    ],
+    "typescript": [
+      "strict true, noImplicitAny true",
+      "Genel tipler: src/types; feature tipleri feature içinde"
+    ]
+  },
+  "state_management": {
+    "rules": [
+      "Önce yerel state; sonra context; en son global store",
+      "Global state gerekiyorsa Zustand önerilir; server state için RSC/SWR",
+      "Formlarda React Hook Form + Zod"
+    ]
+  },
+  "performance": {
+    "rules": [
+      "Server-first: veri işini RSC'de yap",
+      "dynamic import ile ağır client bileşenlerini böl",
+      "useMemo/useCallback yalnızca ölçülmüş gereksinimde",
+      "next/image, next/font kullan",
+      "Parallel fetch ve Suspense ile beklemeyi böl"
+    ]
+  },
+  "error_handling_and_logging": {
+    "rules": [
+      "error.tsx ve not-found.tsx kullan",
+      "Route handlers'da tutarlı hata formatı",
+      "Sentry/Log servislerine bağlan; PII loglama",
+      "UI'da kullanıcı-dostu geri bildirim; teknik detayları logla"
+    ]
+  },
+  "security": {
+    "rules": [
+      "Tüm girişler (body/query/headers) doğrulanmalı",
+      "CSRF: mutasyonlarda koruma; CORS sıkı",
+      "Secrets yalnızca server; public env yalnız NEXT_PUBLIC_*",
+      "Rate limiting (IP/anahtar) kritik uçlarda",
+      "Headers: güvenlik başlıkları (CSP, X-Frame-Options vb.)"
+    ]
+  },
+  "i18n_and_a11y": {
+    "i18n": [
+      "next-intl veya benzeri; metinler JSON resource olarak",
+      "URL/metadata çok dillilik uyumu"
+    ],
+    "a11y": [
+      "Semantik etiketler, label-for, aria-*",
+      "Klavye erişilebilirliği, kontrast ve odak halkaları"
+    ]
+  },
+  "testing": {
+    "unit": "Vitest + Testing Library",
+    "e2e": "Playwright",
+    "rules": [
+      "Kritik iş mantığı için unit test zorunlu",
+      "Kritik kullanıcı akışları için e2e senaryolar",
+      "CI'da test ve lint koşsun"
+    ]
+  },
+  "tooling": {
+    "lint": [
+      "eslint-config-next",
+      "import sıralaması ve sınır kuralları",
+      "no-default-export (feature dışı) opsiyonel"
+    ],
+    "format": "Prettier",
+    "git_hooks": "Husky + lint-staged"
+  },
+  "deployment": {
+    "web": "Vercel (preview/prod)",
+    "workers": "Render/Fly/railway",
+    "env": [
+      ".env.local geliştiriciye özel",
+      ".env.production yalnız CI/secret store",
+      "Env tip haritalama src/config/env.ts"
+    ]
+  },
+  "feature_scaffold_template": {
+    "<feature-name>/components": ["<Feature>Card.tsx", "<Feature>Form.tsx"],
+    "<feature-name>/logic": ["engine.ts", "selectors.ts"],
+    "<feature-name>/services": ["api.ts"],
+    "<feature-name>/schemas": ["dto.ts"],
+    "<feature-name>/hooks": ["use<Feature>.ts"],
+    "<feature-name>/tests": ["engine.test.ts"]
+  },
+  "route_handler_contract": {
+    "request": "Tüm body/query Zod ile parse edilmek zorunda",
+    "response": {
+      "success": { "ok": true, "data": "<payload>" },
+      "error": { "ok": false, "error": { "code": "string", "message": "string" } }
+    },
+    "errors": [
+      "400: doğrulama hatası",
+      "401: yetkisiz",
+      "403: yasak",
+      "404: bulunamadı",
+      "429: hız limiti",
+      "500: beklenmeyen"
+    ]
+  },
+  "commit_and_pr_checklist": [
+    "[ ] Tip hatası yok (tsc)",
+    "[ ] Lint/format temiz",
+    "[ ] Route/feature sınırlarına uygun importlar",
+    "[ ] Zod şemaları güncel ve testli",
+    "[ ] Performans notları (SSR/ISR/cache) gözden geçirildi",
+    "[ ] Erişilebilirlik kontrolleri yapıldı",
+    "[ ] Testler yazıldı/çıktı yeşil",
+    "[ ] PR açıklaması ve ekran görüntüleri eklendi"
+  ],
+  "do_dont": {
+    "do": [
+      "Veriyi RSC'de çek ve istemciye minimal veri geçir",
+      "Feature içi kapalı devre: dışarı yalnızca gerekli API/komponentleri aç",
+      "Dinamik ve ağır client parçalarını lazy-load et",
+      "Şema doğrulama olmadan dış giriş kabul etme"
+    ],
+    "dont": [
+      "İstemci bileşeninde gereksiz veri çekimi",
+      "Çapraz feature doğrudan import (service/logic)",
+      "Env secret değerlerini client tarafına sızdırma",
+      "Genel store'a aşırı yükleme"
+    ]
+  }
+}
